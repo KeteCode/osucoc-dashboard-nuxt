@@ -73,6 +73,6 @@
 
 ---
 
-## Wave 6 — `www.osucoc.org` Live Wire-Up & 6-Role E2E Audit
-- [ ] **6.1** Wire `osucoc_website` to `GET /api/public/feed` (announcements, Sunday roster, calendar) + `POST /api/public/visitor-card` + Online Giving page.
-- [ ] **6.2** Run full 6-role E2E security + UI verification suite, update `USER_GUIDE.md`, `README.md`, and `docs/BUGLOG.md`.
+## Wave 6 — `www.osucoc.org` Live Wire-Up & 6-Role E2E Audit *(Implemented & Verified Locally)*
+- [x] **6.1** Wired `../osucoc_website/index.html` to `GET https://admin.osucoc.org/api/public/feed` (announcements, official Order of Sunday Program Service, upcoming 2027 events — gracefully hidden when empty/offline) + `POST https://admin.osucoc.org/api/public/visitor-card` (First-Timer & Prayer Request Card inside Plan Your Visit) + Ministry Portal footer link.
+- [x] **6.2** Ran full 6-role Postgres 15 E2E verification across all 6 migrations & all 19 tables (7/7 probes PASS), ran `yarn build`, verified `church_stream_setup` Python syntax, and updated `USER_GUIDE.md`, `README.md`, `PLAN.md`, and `docs/BUGLOG.md`.

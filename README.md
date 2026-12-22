@@ -1,89 +1,39 @@
-# Osu Church of Christ - Admin Dashboard
+# Church of Christ, Osu — 2027 Unified Operations Portal (`admin.osucoc.org`)
 
-This is a modern, server-side rendered dashboard for the Osu Church of Christ, built with Nuxt.js v3. It provides administrative tools for managing members, attendance, and user access, with a backend powered by Supabase.
+Nuxt 3 + Vuetify 3 + Supabase + Vercel operations hub for Church of Christ, Osu (Accra, Ghana).
 
-## Key Features
+## Key Modules (Waves 0–6 Complete)
+- **Security & 6-Role RBAC (`/users`, `/invite-user`, `/pending-approval`)**: Zero `anon` database access, `profiles.role` + `is_active` enforcement via `private.has_role()`, self-promotion trigger guard, and Google OAuth approval gate.
+- **Attendance & Feb 7, 2027 Cutover (`/mark-attendance`, `/attendance-report`)**: Dual-lookup (new `#`, legacy `old_church_number`, or name search), same-day duplicate protection, indexed date queries, RFC-4180 CSV & `jsPDF` PDF export, and year-agnostic `member_attendance_count` view.
+- **52-Week Worship Roster & Official Bulletin (`/roster`)**: Exact Osu COC Sunday Program Service slots (Ga/Twi/Eng Bible Reading, highlighted Sermon, Interpreters, Lord's Supper Team A/B) + Media Booth crew, SQL clash detection (`check_roster_clashes`), WhatsApp bullet copy + `wa.me` reminders, High-DPI PNG & A4 PDF bulletin generator, and OpenLP Studio JSON pull endpoint (`/api/integrations/openlp/service`).
+- **4-Zone Benevolence Outreach CRM & Visitor Pipeline (`/outreach`, `/visitors`)**: Auto-zone address mapper, consecutive-Sunday absentee scanner (`sync_absentee_outreach_cases`), 4-zone cross-cover, call/visit outcome logs, Day 1/7/30 visitor follow-up milestones, and 1-click member promotion.
+- **Secretary's Desk & 2027 Calendar (`/announcements`, `/calendar`)**: Structured Wed Bible Class & Fri Prayer topics, Compass-Wiki archive bridge (`/api/wiki/push`), pre-seeded 2027 Master Calendar, and zero-PII public feed (`/api/public/feed`, `/api/public/visitor-card`) powering `www.osucoc.org`.
+- **Asset Custody, GoStream 8 Pre-Flight & YouTube Automation (`/assets`, `/streaming`)**: Hardware custody audit trail, mandatory Sunday GoStream 8 pre-flight SOP, GCP Restreamer VM control, YouTube OAuth auto-title (`Africa/Accra`), and ingest `0 → 1` freeze-prevention webhook (`/api/streaming/webhook`).
 
--   **Modern Data Tables:** A feature-rich and customizable data table component used throughout the application for displaying data from Supabase. It includes:
-    -   Sorting, searching, and pagination.
-    -   Checkbox-based row selection with a selection count display.
-    -   Export selected rows to CSV or PDF.
-    -   "Select All" functionality.
--   **Attendance Management:**
-    -   **Mark Attendance:** A dedicated, mobile-friendly page for rapidly marking member attendance by their church number. It supports marking attendance for past dates.
-    -   **Attendance Report:** A report page to view lists of present and absent members for any given date, with data export capabilities.
-    -   **Attendance Dashboard:** A historical dashboard showing a yearly overview of member attendance, filterable by year.
--   **User Authentication & Management:**
-    -   Secure authentication powered by Supabase Auth.
-    -   Standard email/password login with a "Remember Me" option.
-    -   OAuth login with Google.
-    -   **Invite-Only System:** A secure, server-side feature that allows administrators to invite new users by email.
--   **Stream Control (GCP):**
-    -   A dedicated page to manage the Google Cloud VM running the Restreamer service.
-    -   Allows administrators to start and stop the VM directly from the dashboard.
-    -   Provides real-time status polling and displays a visual countdown timer for the VM's 6-hour auto-shutdown window.
--   **Modern UI/UX:**
-    -   Clean, modern interface built with Vuetify 3.
-    -   Redesigned login and password recovery pages.
-    -   A beautified and reorganized navigation menu with logical groupings, icons, and active page highlighting.
+## Environment Variables (Vercel)
 
-## Tech Stack
+| Variable | Required For | Notes |
+|---|---|---|
+| `SUPABASE_URL` | All | Live Supabase URL (`lvdxolnestfefqcumzhx`) |
+| `SUPABASE_KEY` | All | Supabase anon key |
+| `SUPABASE_SERVICE_KEY` | `/api/users`, `/api/invite`, `/api/public/*`, `/api/streaming/*`, `/api/integrations/*` | Encrypted server-only `service_role` key |
+| `OPENLP_INTEGRATION_TOKEN` | Optional | Shared token for Booth OpenLP Studio pull (`/api/integrations/openlp/service`) |
+| `COMPASS_WIKI_URL` | Optional | Base URL of Compass-Wiki for `/api/wiki/push` (falls back to Markdown download if unset) |
+| `COMPASS_WIKI_TOKEN` | Optional | Bearer token for Compass-Wiki upload API |
+| `STREAM_WEBHOOK_SECRET` | Wave 5 Streaming | Shared secret matching GCP Secret Manager `church-stream-webhook-secret` |
+| `GOOGLE_OAUTH_CLIENT_ID` / `GOOGLE_OAUTH_CLIENT_SECRET` | Wave 5 YouTube OAuth | Google OAuth web credentials for YouTube Live auto-titling |
+| `ARKESEL_API_KEY` / `SMS_SENDER_ID` | Optional (R6) | Future Ghana SMS dispatch upgrade |
 
--   **Framework:** [Nuxt.js](https://nuxt.com/) v3
--   **UI Framework:** [Vuetify](https://vuetifyjs.com/) v3
--   **Backend:** [Supabase](https://supabase.io/)
--   **Data Tables:** [vue3-easy-data-table](https://hc200ok.github.io/vue3-easy-data-table/)
--   **PDF Export:** [jspdf](https://github.com/parallax/jsPDF) & [jspdf-autotable](https://github.com/simonbengtsson/jsPDF-AutoTable)
+## Local Development
 
-## Project Structure
-
--   `pages/`: Contains the application's pages.
-    -   `mark-attendance.vue`: The primary page for marking attendance.
-    -   `attendance-report.vue`: Page for viewing present/absent reports.
-    -   `invite-user.vue`: Page for sending user invitations.
-    -   `view/[table].vue`: A dynamic page that displays data for any given Supabase table (e.g., `/view/church_members`).
--   `components/`: Contains reusable Vue components.
-    -   `DataTableJs.client.vue`: The primary data table component with CRUD, export, and selection logic.
-    -   `ReportDataTable.vue`: A read-only version of the data table for report pages.
-    -   `NavigationList.vue`: The redesigned side navigation menu.
--   `server/api/`: Contains server-side API endpoints.
-    -   `invite.post.ts`: The secure endpoint for handling user invitations with the Supabase Admin client.
--   `nuxt.config.ts`: The main Nuxt.js configuration file.
-
-## Setup and Development
-
-### Prerequisites
-- Node.js (v18+)
-- Yarn
-
-### Installation
-1.  Clone the repository.
-2.  Install the dependencies:
-    ```bash
-    yarn install
-    ```
-
-### Running in Development
-Start the development server on `http://localhost:3000`:
 ```bash
-yarn dev
+yarn install
+yarn dev        # http://localhost:3000
+yarn build      # Production build check (Node v22+)
 ```
 
-### Production Build
-To build the application for production:
-```bash
-yarn build
-```
-You can preview the production build with:
-```bash
-yarn preview
-```
-
-## Supabase Configuration
-This project requires a Supabase backend. You will need to set up your Supabase project and add the following to your `.env` file:
-```
-SUPABASE_URL="YOUR_SUPABASE_URL"
-SUPABASE_KEY="YOUR_SUPABASE_ANON_KEY"
-```
-
-You will also need to configure the **Site URL** and **Redirect URLs** in your Supabase project's Authentication settings to `http://localhost:3000` for local development.
+## Documentation
+- `docs/UNIFIED_2027_SPEC.md` — Master 2027 architecture, PM audit & wave specs
+- `PLAN.md` — Wave 0–6 execution checklist
+- `USER_GUIDE.md` — Role permission matrix & weekly ministry SOPs
+- `docs/BUGLOG.md` — Security & runtime bug root-cause log

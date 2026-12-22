@@ -1,106 +1,137 @@
 <template>
-  <v-list nav dense>
-    <!-- Management Section -->
-    <v-list-subheader>Management</v-list-subheader>
-    <NuxtLink v-for="item in managementItems" :key="item.title" :to="item.value" class="nav-link">
-      <v-list-item :prepend-icon="item.icon" :title="item.title" :value="item.value"></v-list-item>
+  <v-list nav density="compact">
+    <!-- Home -->
+    <NuxtLink to="/" class="nav-link">
+      <v-list-item prepend-icon="mdi-home-outline" title="Home" value="/" />
     </NuxtLink>
 
     <!-- Attendance Section -->
-    <v-list-subheader>Attendance</v-list-subheader>
-    <NuxtLink v-for="item in attendanceItems" :key="item.title" :to="item.value" class="nav-link">
-      <v-list-item :prepend-icon="item.icon" :title="item.title" :value="item.value"></v-list-item>
-    </NuxtLink>
+    <template v-if="visibleAttendance.length">
+      <v-list-subheader>Attendance</v-list-subheader>
+      <NuxtLink v-for="item in visibleAttendance" :key="item.title" :to="item.value" class="nav-link">
+        <v-list-item :prepend-icon="item.icon" :title="item.title" :value="item.value" />
+      </NuxtLink>
+    </template>
 
-    <!-- User Section -->
-    <v-list-subheader>User Administration</v-list-subheader>
-    <NuxtLink v-for="item in userItems" :key="item.title" :to="item.value" class="nav-link">
-      <v-list-item :prepend-icon="item.icon" :title="item.title" :value="item.value"></v-list-item>
-    </NuxtLink>
+    <!-- Management Section -->
+    <template v-if="visibleManagement.length">
+      <v-list-subheader>Management</v-list-subheader>
+      <NuxtLink v-for="item in visibleManagement" :key="item.title" :to="item.value" class="nav-link">
+        <v-list-item :prepend-icon="item.icon" :title="item.title" :value="item.value" />
+      </NuxtLink>
+    </template>
 
     <!-- Streaming Section -->
-    <v-list-subheader>Streaming</v-list-subheader>
-    <NuxtLink v-for="item in streamingItems" :key="item.title" :to="item.value" class="nav-link">
-      <v-list-item :prepend-icon="item.icon" :title="item.title" :value="item.value"></v-list-item>
-    </NuxtLink>
+    <template v-if="visibleStreaming.length">
+      <v-list-subheader>Streaming &amp; Media</v-list-subheader>
+      <NuxtLink v-for="item in visibleStreaming" :key="item.title" :to="item.value" class="nav-link">
+        <v-list-item :prepend-icon="item.icon" :title="item.title" :value="item.value" />
+      </NuxtLink>
+    </template>
+
+    <!-- User Administration Section -->
+    <template v-if="visibleUsers.length">
+      <v-list-subheader>User Administration</v-list-subheader>
+      <NuxtLink v-for="item in visibleUsers" :key="item.title" :to="item.value" class="nav-link">
+        <v-list-item :prepend-icon="item.icon" :title="item.title" :value="item.value" />
+      </NuxtLink>
+    </template>
 
     <!-- Logout -->
-    <v-divider class="my-2"></v-divider>
+    <v-divider class="my-2" />
     <NuxtLink to="/logout" class="nav-link">
-      <v-list-item prepend-icon="mdi-logout" title="Logout" value="/logout"></v-list-item>
+      <v-list-item prepend-icon="mdi-logout" title="Logout" value="/logout" />
     </NuxtLink>
   </v-list>
 </template>
 
 <script setup>
-import { ref } from 'vue';
+import { computed } from 'vue'
 
-const managementItems = ref([
-  {
-    title: 'Church Members',
-    value: '/view/church_members',
-    icon: 'mdi-account-group-outline',
-  },
-  {
-    title: 'Announcements',
-    value: '/view/announcements',
-    icon: 'mdi-bullhorn-outline',
-  },
-  {
-    title: 'Visitors',
-    value: '/view/church_visitors',
-    icon: 'mdi-account-star-outline',
-  },
-  {
-    title: 'Order of Worship',
-    value: '/view/order_of_worship',
-    icon: 'mdi-format-list-bulleted-square',
-  },
-  {
-    title: 'Weekly Outreach',
-    value: '/weeklyOutreach',
-    icon: 'mdi-calendar-week',
-  },
-]);
+const { hasRole } = useUserRole()
 
-const attendanceItems = ref([
+const attendanceItems = [
   {
     title: 'Mark Attendance',
     value: '/mark-attendance',
     icon: 'mdi-check-circle-outline',
+    roles: ['super_admin', 'secretary', 'usher'],
   },
   {
     title: 'Attendance Report',
     value: '/attendance-report',
     icon: 'mdi-file-chart-outline',
+    roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'ministry_leader'],
   },
   {
     title: 'Attendance Dashboard',
     value: '/view/member_attendance_count',
     icon: 'mdi-view-dashboard-outline',
+    roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'ministry_leader'],
   },
-]);
+]
 
-const userItems = ref([
+const managementItems = [
   {
-    title: 'Invite User',
-    value: '/invite-user',
-    icon: 'mdi-account-plus-outline',
+    title: 'Church Members',
+    value: '/view/church_members',
+    icon: 'mdi-account-group-outline',
+    roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'ministry_leader'],
   },
   {
-    title: 'Users',
-    value: '/view/users',
-    icon: 'mdi-account-cog-outline',
+    title: 'Visitors',
+    value: '/view/church_visitors',
+    icon: 'mdi-account-star-outline',
+    roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'],
   },
-]);
+  {
+    title: 'Weekly Outreach',
+    value: '/weeklyOutreach',
+    icon: 'mdi-account-heart-outline',
+    roles: ['super_admin', 'secretary', 'visitation_lead'],
+  },
+  {
+    title: 'Order of Worship',
+    value: '/view/order_of_worship',
+    icon: 'mdi-format-list-bulleted-square',
+    roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'],
+  },
+  {
+    title: 'Announcements',
+    value: '/view/announcements',
+    icon: 'mdi-bullhorn-outline',
+    roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'],
+  },
+]
 
-const streamingItems = ref([
+const streamingItems = [
   {
     title: 'Stream Control',
     value: '/streaming',
     icon: 'mdi-video-input-component',
+    roles: ['super_admin', 'media_lead'],
   },
-]);
+]
+
+const userItems = [
+  {
+    title: 'Users & Roles',
+    value: '/users',
+    icon: 'mdi-account-cog-outline',
+    roles: ['super_admin', 'secretary'],
+  },
+  {
+    title: 'Invite User',
+    value: '/invite-user',
+    icon: 'mdi-account-plus-outline',
+    roles: ['super_admin'],
+  },
+]
+
+const visibleAttendance = computed(() => attendanceItems.filter((i) => hasRole(i.roles)))
+const visibleManagement = computed(() => managementItems.filter((i) => hasRole(i.roles)))
+const visibleStreaming = computed(() => streamingItems.filter((i) => hasRole(i.roles)))
+const visibleUsers = computed(() => userItems.filter((i) => hasRole(i.roles)))
 </script>
 
 <style scoped>
@@ -113,6 +144,6 @@ const streamingItems = ref([
   color: rgb(var(--v-theme-primary));
 }
 .v-list-item:hover {
-    background-color: rgba(var(--v-theme-on-surface), 0.05);
+  background-color: rgba(var(--v-theme-on-surface), 0.05);
 }
 </style>

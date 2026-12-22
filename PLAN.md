@@ -10,37 +10,37 @@
 - [x] **0.2** Move `key.json` outside repo (`~/.config/osucoc/gcp-key.json`, `chmod 600`) and verify `.gitignore` excludes `key.json`, `supabase/backups/`, `.hermes/` while keeping `!supabase/migrations/*.sql` tracked.
 - [x] **0.3** Take fresh live Supabase schema + data backup (`supabase/backups/20261222_schema.sql` & `20261222_data.sql`).
 - [x] **0.4** Verify baseline `yarn build` succeeds cleanly (15.75s, Node v22.22.3).
-- [ ] **0.5** Commit Wave 0 baseline (`docs/UNIFIED_2027_SPEC.md`, `PLAN.md`, `.gitignore`).
+- [x] **0.5** Commit Wave 0 baseline (`docs/UNIFIED_2027_SPEC.md`, `PLAN.md`, `.gitignore`) — `439add2`.
 
 ---
 
-## Wave 1 — Security Lockdown, RBAC & Pre-Cutover Attendance Hardening
+## Wave 1 — Security Lockdown, RBAC & Pre-Cutover Attendance Hardening *(Implemented & Verified Locally — Ready for `supabase db push` + Vercel Deploy)*
 *(Target: Complete ahead of 17 Jan Prep / 31 Jan Dry Run / 7 Feb Cutover)*
 
 ### Stream 1A — Database Security, RBAC Schema & RPC Fixes
-- [ ] **1A.1** Create `private` schema + `private.current_user_role()` & `private.has_role(text[])` (`SECURITY DEFINER`, `SET search_path = public`, revoked from `PUBLIC`/`anon`).
-- [ ] **1A.2** Seed `zones` (4 Benevolence zones); extend `profiles` (`email`, `role`, `is_active`, `zone_id`, `ministry_slug`, `member_id`, `invited_by`, `created_at`) + `pending_invites` table + `protect_profile_role_columns()` trigger + updated `handle_new_user()` trigger; promote all existing `profiles` users to active roles so nobody is locked out.
-- [ ] **1A.3** Lock down RLS on `attendance`, `church_members`, `church_visitors`, `profiles`, `zones`, `pending_invites` using `TO authenticated` + `private.has_role(...)`; drop `"play"` & anon policies; revoke `anon` table/function grants AND `ALTER DEFAULT PRIVILEGES ... TO anon` (Audit 5.1).
-- [ ] **1A.4** Archive orphan attendance rows & same-day duplicates cleanly before creating unique attendance index (Audit 6.3).
-- [ ] **1A.5** Extend `church_members` (`old_church_number`, `zone_id`, `membership_status`, `email`, `ministry_tags`, `notes`) + add hot-path indexes on `attendance` & `church_members` + unique expression index on `(church_member_church_number, ((created_at AT TIME ZONE 'UTC')::date), service_type)` (Audit 6.5).
-- [ ] **1A.6** Fix `get_absentees_by_date` 5-column return shape (`#`, `Name`, `Church Number`, `Phone Number`, `Last Seen`) (Audit 6.1) + align `is_member_away`/`is_member_deceased` in `get_member_attendance_by_year` (Audit 6.6).
-- [ ] **1A.7** Upgrade `mark_attendance` with member existence check, dual-lookup (`"Church Number"` OR `old_church_number`), atomic duplicate handling, and structured JSONB response `{ ok, status, church_number, old_church_number, member_name, matched_via, message }` (Audit 6.2 & 7.7).
-- [ ] **1A.8** Recreate `member_attendance_count` view as **year-agnostic** with `WITH (security_invoker = true)` (Audit 6.4 — Locked).
+- [x] **1A.1** Create `private` schema + `private.current_user_role()` & `private.has_role(text[])` (`SECURITY DEFINER`, `SET search_path = public, auth`, revoked from `PUBLIC`/`anon`).
+- [x] **1A.2** Seed `zones` (4 Benevolence zones); extend `profiles` (`email`, `role`, `is_active`, `zone_id`, `ministry_slug`, `member_id`, `invited_by`, `created_at`) + `pending_invites` table + `protect_profile_role_columns()` (`SECURITY INVOKER`) trigger + updated `handle_new_user()` trigger; promote all 9 existing `profiles` users to active roles (`super_admin`/`usher`) so nobody is locked out.
+- [x] **1A.3** Lock down RLS on `attendance`, `church_members`, `church_visitors`, `profiles`, `zones`, `pending_invites` using `TO authenticated` + `private.has_role(...)`; drop `"play"` & anon policies; revoke `anon` table/function grants AND `ALTER DEFAULT PRIVILEGES ... TO anon` (Audit 5.1).
+- [x] **1A.4** Archive orphan attendance rows & same-day duplicates into `attendance_orphan_archive` cleanly before creating unique attendance index (Audit 6.3).
+- [x] **1A.5** Extend `church_members` (`old_church_number`, `zone_id`, `membership_status`, `email`, `ministry_tags`, `notes`) + add hot-path indexes on `attendance` & `church_members` + unique expression index on `(church_member_church_number, ((created_at AT TIME ZONE 'UTC')::date), service_type)` (Audit 6.5).
+- [x] **1A.6** Fix `get_absentees_by_date` 5-column return shape (`#`, `Name`, `Church Number`, `Phone Number`, `Last Seen`) (Audit 6.1) + align `is_member_away`/`is_member_deceased` in `get_member_attendance_by_year` (Audit 6.6).
+- [x] **1A.7** Upgrade `mark_attendance` with member existence check, dual-lookup (`"Church Number"` OR `old_church_number`), atomic duplicate handling, and structured JSONB response `{ ok, status, church_number, old_church_number, member_name, matched_via, message }` (Audit 6.2 & 7.7) + `search_members_for_attendance` RPC.
+- [x] **1A.8** Recreate `member_attendance_count` view as **year-agnostic** with `WITH (security_invoker = true)` (Audit 6.4 — Locked).
 
 ### Stream 1B — Auth Hardening, RBAC Middleware & `/users` Management
-- [ ] **1B.1** Build `composables/useUserRole.ts` (loads profile + role + `is_active`, provides `can()`, `hasRole()`, refresh helper) + `/pending-approval` page for unapproved Google OAuth signups.
-- [ ] **1B.2** Harden `middleware/auth.js` (cached user ref, try/catch fallback, pending-approval redirect — Audit 7.11) + add `middleware/role.js`.
-- [ ] **1B.3** Fix `server/api/invite.post.ts` (`serverSupabaseServiceRole`, verified `super_admin` gate, writes `pending_invites` + sends invite — Audit 5.4) + add `server/api/users/index.get.ts` & `server/api/users/[id].patch.ts` for RBAC administration.
-- [ ] **1B.4** Build `/users` RBAC management page (list users, approve pending OAuth accounts, change role, assign zone, toggle active) + upgrade `/invite-user` to all 6 roles.
-- [ ] **1B.5** Standardise `useSupabaseClient()` across `login.vue`, `logout.vue`, `forgot-password.vue`, `new-password.vue` (Audit 7.13) + fix/clean "Remember me" in `login.vue` (Audit 7.6) while keeping Google Sign-In enabled.
-- [ ] **1B.6** Make `NavigationList.vue` role-aware (keeping Announcements, Order of Worship, Users, Streaming + upcoming sections) and make `pages/index.vue` role-aware (Ushers → `/mark-attendance`; other roles → Ops Overview).
+- [x] **1B.1** Build `composables/useUserRole.ts` (loads profile + role + `is_active`, provides `can()`, `hasRole()`, refresh helper) + `/pending-approval` page for unapproved Google OAuth signups.
+- [x] **1B.2** Harden `middleware/auth.js` (cached user ref, try/catch fallback, pending-approval redirect — Audit 7.11) + add `middleware/role.js`.
+- [x] **1B.3** Fix `server/api/invite.post.ts` (`serverSupabaseServiceRole`, verified `super_admin` gate, writes `pending_invites` + sends invite — Audit 5.4) + add `server/api/users/index.get.ts` & `server/api/users/[id].patch.ts` + `server/utils/authGuard.ts`.
+- [x] **1B.4** Build `/users` RBAC management page (list users, approve pending OAuth accounts, change role, assign zone, toggle active) + upgrade `/invite-user` to all 6 roles.
+- [x] **1B.5** Standardise `useSupabaseClient()` across `login.vue`, `logout.vue`, `forgot-password.vue`, `new-password.vue` (Audit 7.13) + remove broken no-op "Remember me" in `login.vue` (Audit 7.6) while keeping Google Sign-In enabled.
+- [x] **1B.6** Make `NavigationList.vue`, `layouts/default.vue`, `pages/streaming.vue`, and `pages/index.vue` role-aware (Ushers → `/mark-attendance`; other roles → Ops Overview).
 
 ### Stream 1C — Attendance UX, Dual-Lookup & Table Hardening
-- [ ] **1C.1** Add `middleware: ['auth', 'role']` to `pages/attendance-report.vue` & `pages/weeklyOutreach.vue` (Audit 5.2).
-- [ ] **1C.2** Upgrade `pages/mark-attendance.vue`: structured JSONB toast showing **Member Full Name + New/Old Number**, optional quick name-search autocomplete, service-type selector, lazy absentee fetch on tab view (Audit 8.2), eliminate false-empty flash (Audit 7.9), half-open UTC timezone-safe delete (Audit 8.3).
-- [ ] **1C.3** Fix `components/ReportDataTable.vue`: CSV `'\n'` row separator (Audit 7.1), exclude `actions` from CSV/PDF exports (Audit 7.2), numeric Church Number sort (Audit 7.12).
-- [ ] **1C.4** Harden `components/DataTableJs.client.vue`: server-side range pagination (Audit 8.1), visible CRUD alerts (Audit 7.3), error+retry & empty states (Audit 7.4), reactive `filterYear` cache key (Audit 7.8), numeric Church Number sort (Audit 7.12).
-- [ ] **1C.5** Update `pages/view/[table].vue` to redirect `/view/users` → `/users`, `/view/announcements` → `/announcements`, `/view/order_of_worship` → `/roster` (Audit 7.5 — Keep).
+- [x] **1C.1** Add `middleware: ['auth', 'role']` to `pages/attendance-report.vue` & `pages/weeklyOutreach.vue` (Audit 5.2).
+- [x] **1C.2** Upgrade `pages/mark-attendance.vue`: structured JSONB toast showing **Member Full Name + New/Old Number**, quick name/old-number search autocomplete, service-type selector, lazy absentee fetch on tab view (Audit 8.2), eliminate false-empty flash (Audit 7.9), half-open UTC timezone-safe delete (Audit 8.3).
+- [x] **1C.3** Fix `components/ReportDataTable.vue`: CSV `'\n'` row separator + RFC-4180 escaping (Audit 7.1), exclude `actions` from CSV/PDF exports (Audit 7.2), numeric Church Number sort (Audit 7.12).
+- [x] **1C.4** Harden `components/DataTableJs.client.vue`: server-side range pagination (Audit 8.1), visible CRUD alerts (Audit 7.3), error+retry & empty states (Audit 7.4), reactive `filterYear` cache key (Audit 7.8), numeric Church Number sort (Audit 7.12).
+- [x] **1C.5** Update `pages/view/[table].vue` to redirect `/view/users` → `/users` and render clean planned-module cards for `/view/announcements` & `/view/order_of_worship` + table allowlist (Audit 7.5 — Keep).
 
 ---
 

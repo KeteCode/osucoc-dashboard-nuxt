@@ -1,50 +1,56 @@
 <template>
   <div>
     <div class="controlPanel mb-4">
-      <v-row align="center">
+      <v-row align="center" dense>
         <!-- Download Buttons -->
         <v-col cols="auto">
-            <v-btn @click="downloadCSV" :disabled="selectedItems.length === 0" size="small">Download CSV</v-btn>
+          <v-btn :disabled="selectedItems.length === 0" size="small" variant="outlined" @click="downloadCSV">
+            Download CSV
+          </v-btn>
         </v-col>
         <v-col cols="auto">
-            <v-btn @click="downloadPDF" :disabled="selectedItems.length === 0" size="small">Download PDF</v-btn>
+          <v-btn :disabled="selectedItems.length === 0" size="small" variant="outlined" @click="downloadPDF">
+            Download PDF
+          </v-btn>
         </v-col>
 
         <!-- Select All Button -->
         <v-col cols="auto">
-            <v-btn 
-                @click="toggleSelectAll"
-                :disabled="items.length === 0"
-                size="small"
-            >
-                {{ allItemsSelected ? 'Deselect All' : 'Select All' }}
-            </v-btn>
+          <v-btn
+            :disabled="normalizedItems.length === 0"
+            size="small"
+            variant="tonal"
+            @click="toggleSelectAll"
+          >
+            {{ allItemsSelected ? 'Deselect All' : 'Select All' }}
+          </v-btn>
         </v-col>
 
         <!-- Selection Count -->
-        <v-col cols="auto" v-if="selectedItems.length > 0">
+        <v-col v-if="selectedItems.length > 0" cols="auto">
           <v-chip color="primary" label size="small">
             {{ selectedItems.length }} item(s) selected
           </v-chip>
         </v-col>
-        
+
         <!-- Search Field -->
         <v-col>
           <v-text-field
             v-model="searchValue"
             label="Search..."
-            dense
+            density="compact"
+            variant="outlined"
             clearable
             hide-details
-          ></v-text-field>
+          />
         </v-col>
       </v-row>
     </div>
 
     <EasyDataTable
-      :headers="headers"
-      :items="items"
       v-model:items-selected="selectedItems"
+      :headers="headers"
+      :items="normalizedItems"
       :loading="loading"
       :search-value="searchValue"
       :rows-per-page="100"
@@ -58,108 +64,144 @@
           variant="text"
           color="error"
           size="small"
+          title="Remove attendance record"
           @click="$emit('delete-item', item)"
-        ></v-btn>
+        />
       </template>
     </EasyDataTable>
   </div>
 </template>
 
 <script setup>
-import { ref, watch, computed } from 'vue';
-import EasyDataTable from 'vue3-easy-data-table';
-import 'vue3-easy-data-table/dist/style.css';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import { ref, watch, computed } from 'vue'
+import EasyDataTable from 'vue3-easy-data-table'
+import 'vue3-easy-data-table/dist/style.css'
+import jsPDF from 'jspdf'
+import autoTable from 'jspdf-autotable'
 
 const props = defineProps({
-    items: { type: Array, required: true },
-    loading: { type: Boolean, default: false },
-    tableName: { type: String, default: 'report' },
-    showDelete: { type: Boolean, default: false }
-});
+  items: { type: Array, required: true },
+  loading: { type: Boolean, default: false },
+  tableName: { type: String, default: 'report' },
+  showDelete: { type: Boolean, default: false },
+})
 
-const emit = defineEmits(['delete-item']);
+defineEmits(['delete-item'])
 
-const headers = ref([]);
-const selectedItems = ref([]);
-const searchValue = ref('');
+const headers = ref([])
+const selectedItems = ref([])
+const searchValue = ref('')
 
-watch(() => [props.items, props.showDelete], ([newItems, showDelete]) => {
-    if (newItems && newItems.length > 0) {
-        headers.value = Object.keys(newItems[0]).map(key => ({
-            text: key.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase()),
-            value: key,
-            sortable: true
-        }));
-        
-        if (showDelete) {
-          headers.value.push({ text: "Actions", value: "actions", sortable: false });
+// Audit 7.12: Convert integer-like numeric columns ("#", "Church Number", etc.) to Number
+// so vue3-easy-data-table sorts 9 before 100 instead of lexicographically ("100" < "9").
+const NUMERIC_COLUMN_RE = /^(#|id|church.?number|old.?church.?number|total|year|jan|feb|march|april|may|june|july|aug|sept|oct|nov|dec)$/i
+
+const normalizedItems = computed(() => {
+  return (props.items || []).map((row) => {
+    const out = { ...row }
+    for (const key of Object.keys(out)) {
+      if (NUMERIC_COLUMN_RE.test(key)) {
+        const val = out[key]
+        if (typeof val === 'string' && /^\d+$/.test(val.trim())) {
+          out[key] = Number(val.trim())
         }
-    } else {
-        headers.value = [];
+      }
     }
-    selectedItems.value = []; // Clear selection when items change
-}, { deep: true, immediate: true });
+    return out
+  })
+})
+
+watch(
+  () => [props.items, props.showDelete],
+  ([newItems, showDelete]) => {
+    if (newItems && newItems.length > 0) {
+      headers.value = Object.keys(newItems[0]).map((key) => ({
+        text: key.replace(/_/g, ' ').replace(/\b\w/g, (l) => l.toUpperCase()),
+        value: key,
+        sortable: true,
+      }))
+
+      if (showDelete) {
+        headers.value.push({ text: 'Actions', value: 'actions', sortable: false })
+      }
+    } else {
+      headers.value = []
+    }
+    selectedItems.value = []
+  },
+  { deep: true, immediate: true }
+)
+
+// Audit 7.2: Exclude synthetic "actions" column from CSV & PDF exports
+const exportHeaders = computed(() =>
+  headers.value.filter((h) => h.value !== 'actions')
+)
 
 const allItemsSelected = computed(() => {
-  return selectedItems.value.length === props.items.length && props.items.length > 0;
-});
+  return selectedItems.value.length === normalizedItems.value.length && normalizedItems.value.length > 0
+})
 
 const toggleSelectAll = () => {
   if (allItemsSelected.value) {
-    selectedItems.value = [];
+    selectedItems.value = []
   } else {
-    selectedItems.value = [...props.items];
+    selectedItems.value = [...normalizedItems.value]
   }
-};
+}
+
+const escapeCsvCell = (val) => {
+  if (val === null || val === undefined) return ''
+  const str = String(val)
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`
+  }
+  return str
+}
 
 const downloadCSV = () => {
-    const headerKeys = headers.value.map(h => h.value);
-    const headerTitles = headers.value.map(h => h.text);
-    const csvContent = [
-      headerTitles.join(','),
-      ...selectedItems.value.map(item => 
-        headerKeys.map(key => {
-          let val = item[key];
-          if (typeof val === 'string' && val.includes(',')) {
-            return `"${val}"`;
-          }
-          return val;
-        }).join(',')
-      )
-    ].join('\\n');
+  const cols = exportHeaders.value
+  const headerKeys = cols.map((h) => h.value)
+  const headerTitles = cols.map((h) => escapeCsvCell(h.text))
+  const csvContent = [
+    headerTitles.join(','),
+    ...selectedItems.value.map((item) =>
+      headerKeys.map((key) => escapeCsvCell(item[key])).join(',')
+    ),
+  ].join('\n') // Audit 7.1: Real newline, not literal '\\n'
 
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', `${props.tableName}_selection.csv`);
-    link.style.visibility = 'hidden';
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-};
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+  const link = document.createElement('a')
+  const url = URL.createObjectURL(blob)
+  link.setAttribute('href', url)
+  link.setAttribute('download', `${props.tableName}_selection.csv`)
+  link.style.visibility = 'hidden'
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+}
 
 const downloadPDF = () => {
-    const doc = new jsPDF();
-    const head = [headers.value.map(h => h.text)];
-    const body = selectedItems.value.map(item => headers.value.map(h => item[h.value]));
+  const cols = exportHeaders.value
+  const doc = new jsPDF()
+  const head = [cols.map((h) => h.text)]
+  const body = selectedItems.value.map((item) =>
+    cols.map((h) => (item[h.value] === null || item[h.value] === undefined ? '' : String(item[h.value])))
+  )
 
-    autoTable(doc, {
-      head: head,
-      body: body,
-      startY: 20,
-      styles: { fontSize: 8 },
-      headStyles: { fillColor: [38, 38, 38] },
-    });
+  autoTable(doc, {
+    head,
+    body,
+    startY: 20,
+    styles: { fontSize: 8 },
+    headStyles: { fillColor: [24, 42, 77] },
+  })
 
-    doc.save(`${props.tableName}_selection.pdf`);
-};
+  doc.save(`${props.tableName}_selection.pdf`)
+}
 </script>
 
 <style>
-/* Using the same styles as the main data table */
 .customize-table {
   --easy-table-border: 1px solid #e0e0e0;
   --easy-table-row-border: 1px solid #e0e0e0;

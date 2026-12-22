@@ -23,6 +23,7 @@
 
 <script setup>
 definePageMeta({
-  middleware: 'auth'
+  middleware: ['auth', 'role'],
+  allowedRoles: ['super_admin', 'media_lead'],
 })
 </script>

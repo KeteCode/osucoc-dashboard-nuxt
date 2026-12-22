@@ -57,7 +57,8 @@ import { ref, computed, watchEffect } from 'vue'
 import { capitalCase } from 'change-case'
 
 definePageMeta({
-  middleware: 'auth',
+  middleware: ['auth', 'role'],
+  allowedRoles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'],
 })
 
 const route = useRoute()

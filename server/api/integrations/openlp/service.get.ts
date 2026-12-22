@@ -1,14 +1,20 @@
+import crypto from 'node:crypto'
 import type { H3Event } from 'h3'
-import { serverSupabaseUser } from '#supabase/server'
-import { getServiceRoleClient } from '~/server/utils/authGuard'
+import { getServiceRoleClient, requireRole } from '~/server/utils/authGuard'
 import { formatOrdinalDate } from '~/composables/useRosterFormatters'
+
+function timingSafeMatch(expected: string, supplied: string): boolean {
+  const a = Buffer.from(expected)
+  const b = Buffer.from(supplied)
+  return a.length === b.length && crypto.timingSafeEqual(a, b)
+}
 
 /**
  * OpenLP Studio Pull Endpoint (Cloud -> Booth LAN Pull Pattern — Spec PM-3)
  *
  * Auth: accepts EITHER:
  *  - Header `X-Integration-Token` or query `?token=` matching `OPENLP_INTEGRATION_TOKEN`
- *  - OR an authenticated active Admin Portal user session
+ *  - OR an authenticated ACTIVE Admin Portal user session (enforced via requireRole)
  *
  * Query params:
  *  - `date=YYYY-MM-DD` (optional; defaults to next upcoming/today published sunday_worship)
@@ -18,20 +24,21 @@ import { formatOrdinalDate } from '~/composables/useRosterFormatters'
  */
 export default defineEventHandler(async (event: H3Event) => {
   const query = getQuery(event)
-  const expectedToken = process.env.OPENLP_INTEGRATION_TOKEN
+  const expectedToken = process.env.OPENLP_INTEGRATION_TOKEN || ''
   const suppliedToken =
     getHeader(event, 'x-integration-token') ||
     (typeof query.token === 'string' ? query.token : '')
 
-  const tokenOk = Boolean(expectedToken && suppliedToken && suppliedToken === expectedToken)
+  const tokenOk = Boolean(expectedToken && suppliedToken && timingSafeMatch(expectedToken, suppliedToken))
   if (!tokenOk) {
-    const user = await serverSupabaseUser(event)
-    if (!user) {
-      throw createError({
-        statusCode: 401,
-        statusMessage: 'Unauthorized: provide X-Integration-Token or sign in.',
-      })
-    }
+    await requireRole(event, [
+      'super_admin',
+      'secretary',
+      'usher',
+      'visitation_lead',
+      'media_lead',
+      'ministry_leader',
+    ])
   }
 
   const serviceClient = getServiceRoleClient(event)

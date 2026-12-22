@@ -10,12 +10,17 @@
     "generate": "nuxt generate",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
-    "start": "nuxt start"
+    "start": "nuxt start",
+    "test": "yarn test:unit && yarn test:db",
+    "test:unit": "vitest run tests/unit",
+    "test:db": "bash tests/db/run_db_tests.sh",
+    "test:live": "vitest run tests/integration"
   },
   "devDependencies": {
     "@nuxt/devtools": "latest",
     "@types/node": "^18.16.19",
-    "nuxt": "^3.6.2"
+    "nuxt": "^3.6.2",
+    "vitest": "1.6.1"
   },
   "dependencies": {
     "@invictus.codes/nuxt-vuetify": "^0.3.0",

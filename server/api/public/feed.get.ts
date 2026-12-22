@@ -10,7 +10,8 @@ export default defineEventHandler(async (event: H3Event) => {
   setResponseHeaders(event, {
     'Access-Control-Allow-Origin': '*',
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
-    'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
+    'Cache-Control': 'public, max-age=60, s-maxage=60, stale-while-revalidate=120',
+    'CDN-Cache-Control': 'public, s-maxage=60, stale-while-revalidate=120',
   })
 
   if (getMethod(event) === 'OPTIONS') {

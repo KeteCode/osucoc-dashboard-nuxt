@@ -48,3 +48,18 @@ All critical bugs, security vulnerabilities, and runtime pitfalls caught and fix
 - **Root Cause:** All 56 RLS policies across Waves 1–5 called `private.has_role(...)` directly without wrapping it in a scalar subquery `(SELECT private.has_role(...))`. PostgreSQL therefore evaluated the `SECURITY DEFINER` role lookup **per row** — 42,756 times inside `get_absentees_by_date` across 21,151 `attendance` rows + 454 `church_members` rows.
 - **Fix:** Added migration `20261222000007_fix_rls_initplan_performance.sql` rewriting all **56/56** RLS policies in schema `public` to `(SELECT private.has_role(...))` (cached `InitPlan` evaluated once per statement) and added composite index `idx_attendance_member_created_desc (church_member_church_number, created_at DESC)`.
 - **Verification:** Local Postgres 15 on the real 21,151-row dump dropped from **890.4 ms → 5.8 ms** (**154× speedup**); `remaining_unwrapped_policies = 0`; `pending` user still returns `0` rows; live production `authenticated` RPC verified cleanly under 1s.
+
+## BUG-09 — `/api/integrations/openlp/service` Accepted Inactive `pending` OAuth Sessions
+- **Caught By:** `tests/unit/roleMatrixAndPages.test.ts`
+- **Root Cause:** Session fallback checked bare `serverSupabaseUser(event)` instead of `requireRole(...)`, allowing an unapproved Google OAuth user (`role = 'pending'`, `is_active = false`) to bypass `/pending-approval` and fetch rosters; token comparison also used `===` instead of constant-time compare.
+- **Fix:** Switched to `crypto.timingSafeEqual` for `OPENLP_INTEGRATION_TOKEN` and `requireRole(event, ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'])` for session auth.
+
+## BUG-10 — `pages/view/[table].vue` Missing `role` Middleware & `allowedRoles`
+- **Caught By:** `tests/unit/roleMatrixAndPages.test.ts`
+- **Root Cause:** `pages/view/[table].vue` declared `middleware: 'auth'` without `'role'`, so `pending` users were not redirected to `/pending-approval` (though DB RLS returned 0 rows).
+- **Fix:** Updated `definePageMeta` to `middleware: ['auth', 'role']` with all 6 active roles.
+
+## BUG-11 — Vercel Edge Stripped `s-maxage=60` From `/api/public/feed` Client `Cache-Control`
+- **Caught By:** `tests/integration/live.test.ts`
+- **Root Cause:** Vercel consumes bare `s-maxage` at the edge and rewrites client `Cache-Control` to `public` unless browser `max-age` and `CDN-Cache-Control` are set explicitly.
+- **Fix:** Set `Cache-Control: public, max-age=60, s-maxage=60, stale-while-revalidate=120` + `CDN-Cache-Control: public, s-maxage=60, stale-while-revalidate=120` in `server/api/public/feed.get.ts`.

@@ -41,3 +41,10 @@ All critical bugs, security vulnerabilities, and runtime pitfalls caught and fix
 - **Wave:** Wave 0
 - **Symptom:** Local service account key `key.json` lived inside the repo directory.
 - **Fix:** Moved `key.json` outside the repo to `~/.config/osucoc/gcp-key.json` (`chmod 600`) and explicitly ignored `key.json` in `.gitignore`.
+
+## BUG-08 — `get_absentees_by_date` Timed Out (`canceling statement due to statement timeout`) for Authenticated Users
+- **Wave:** Post-Deploy Bug Bash (`20261222000007_fix_rls_initplan_performance.sql`)
+- **Symptom:** Loading the **Absent** tab on `/attendance-report` or `/mark-attendance` failed with PostgreSQL `57014: canceling statement due to statement timeout` on live Supabase (8s `authenticated` timeout), while `service_role` succeeded in ~0.48s.
+- **Root Cause:** All 56 RLS policies across Waves 1–5 called `private.has_role(...)` directly without wrapping it in a scalar subquery `(SELECT private.has_role(...))`. PostgreSQL therefore evaluated the `SECURITY DEFINER` role lookup **per row** — 42,756 times inside `get_absentees_by_date` across 21,151 `attendance` rows + 454 `church_members` rows.
+- **Fix:** Added migration `20261222000007_fix_rls_initplan_performance.sql` rewriting all **56/56** RLS policies in schema `public` to `(SELECT private.has_role(...))` (cached `InitPlan` evaluated once per statement) and added composite index `idx_attendance_member_created_desc (church_member_church_number, created_at DESC)`.
+- **Verification:** Local Postgres 15 on the real 21,151-row dump dropped from **890.4 ms → 5.8 ms** (**154× speedup**); `remaining_unwrapped_policies = 0`; `pending` user still returns `0` rows; live production `authenticated` RPC verified cleanly under 1s.

@@ -44,10 +44,10 @@
 
 ---
 
-## Wave 2 — 52-Week Worship Roster & Order of Sunday Program Service
-- [ ] **2A.1** Migrations for `service_rosters`, `roster_assignments` (exact Osu COC Sunday Program Service slots: Songs Leader, Opening Prayer, Bible Reading Ga/Twi/Eng, Sermon, Interpreter, Intercessory Prayer, Lord's Supper/Giving, Interpreter, Closing Prayer + Operations crew), `notification_logs`, and `check_roster_clashes()` RPC.
-- [ ] **2A.2** Build `server/utils/notifier.ts` (WhatsApp bullet formatter + `wa.me/233...` direct links; pluggable Arkesel/Hubtel SMS adapter stub ready for R6) + `server/api/integrations/openlp/service.get.ts` (token-gated OpenLP Studio service JSON).
-- [ ] **2B.1** Build `/roster` page: 52-week list/calendar planner, Sunday & Midweek templates, clash warnings, 1-click **"Copy WhatsApp Roster"** + individual `wa.me` remind links, **"Export to OpenLP Studio"**, and **Official Printable/PDF "Order of Sunday Program Service"** matching Osu COC's navy header + highlighted Sermon row graphic layout.
+## Wave 2 — 52-Week Worship Roster & Order of Sunday Program Service *(Implemented & Verified Locally — Ready for `supabase db push` + Vercel Deploy)*
+- [x] **2A.1** Migrations (`20261222000003_wave2_service_rosters.sql`) for `service_rosters`, `roster_assignments` (exact Osu COC Sunday Program Service slots: Songs Leader, Opening Prayer, Bible Reading Ga/Twi/Eng, Sermon, Interpreter, Intercessory Prayer, Lord's Supper/Giving, Interpreter, Closing Prayer + Operations crew), `notification_logs`, and `check_roster_clashes()` RPC with full role-scoped RLS.
+- [x] **2A.2** Build `composables/useRosterFormatters.ts`, `server/utils/notifier.ts` (WhatsApp bullet formatter + `wa.me/233...` direct links; pluggable Arkesel/Hubtel SMS adapter stub ready for R6) + `server/api/integrations/openlp/service.get.ts` (token-gated OpenLP Studio service JSON).
+- [x] **2B.1** Build `pages/roster.vue` + `components/RosterBulletinPreview.vue` + `/public/osucoc-logo.png`: 52-week list planner, Sunday & Midweek templates, live clash warnings, 1-click **"Copy WhatsApp"** + individual `wa.me` remind links, **"OpenLP JSON"** export, and **Official Printable / PDF / High-DPI PNG "Order of Sunday Program Service"** matching Osu COC's navy header + highlighted Sermon row graphic layout; redirect `/view/order_of_worship` → `/roster`.
 
 ---
 

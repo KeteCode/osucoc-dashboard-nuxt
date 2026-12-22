@@ -71,13 +71,6 @@ const ALLOWED_TABLES = [
 ]
 
 const PLANNED_MODULES = {
-  order_of_worship: {
-    title: 'Order of Sunday Program Service & 52-Week Roster',
-    wave: 'Scheduled for Wave 2',
-    icon: 'mdi-format-list-bulleted-square',
-    description:
-      'Dedicated Sunday & Midweek service roster builder with Ga/Twi/English Bible Reading slots, clash detection, WhatsApp reminders, OpenLP Studio export, and official printable Sunday Program Service bulletins.',
-  },
   announcements: {
     title: 'Secretary Announcements & Compass-Wiki Desk',
     wave: 'Scheduled for Wave 4',
@@ -89,10 +82,12 @@ const PLANNED_MODULES = {
 
 const tableName = computed(() => String(route.params.table || ''))
 
-// Redirect /view/users straight to the dedicated RBAC /users page
+// Redirect legacy generic table paths to dedicated 2027 workflow pages
 watchEffect(() => {
   if (tableName.value === 'users') {
     navigateTo('/users', { replace: true })
+  } else if (tableName.value === 'order_of_worship') {
+    navigateTo('/roster', { replace: true })
   }
 })
 

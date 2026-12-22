@@ -85,6 +85,14 @@ const allCards = [
     roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'ministry_leader'],
   },
   {
+    title: 'Order of Worship & Roster',
+    description: 'Schedule Sunday & midweek officiators, detect clashes, export WhatsApp bulletins & OpenLP JSON.',
+    icon: 'mdi-format-list-bulleted-square',
+    color: 'indigo-darken-2',
+    to: '/roster',
+    roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'],
+  },
+  {
     title: 'Weekly Outreach',
     description: 'Follow up on absent members with direct call & WhatsApp actions.',
     icon: 'mdi-account-heart-outline',

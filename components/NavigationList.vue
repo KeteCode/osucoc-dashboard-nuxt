@@ -92,7 +92,7 @@ const managementItems = [
   },
   {
     title: 'Order of Worship',
-    value: '/view/order_of_worship',
+    value: '/roster',
     icon: 'mdi-format-list-bulleted-square',
     roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'],
   },

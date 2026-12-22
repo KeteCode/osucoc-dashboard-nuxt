@@ -70,15 +70,7 @@ const ALLOWED_TABLES = [
   'member_attendance_count',
 ]
 
-const PLANNED_MODULES = {
-  announcements: {
-    title: 'Secretary Announcements & Compass-Wiki Desk',
-    wave: 'Scheduled for Wave 4',
-    icon: 'mdi-bullhorn-outline',
-    description:
-      'Structured church announcements (including Wednesday Bible Class & Friday Prayer topics) with website/slide publishing, WhatsApp bulletin copy, and automatic archiving into Compass-Wiki.',
-  },
-}
+const PLANNED_MODULES = {}
 
 const tableName = computed(() => String(route.params.table || ''))
 
@@ -90,6 +82,8 @@ watchEffect(() => {
     navigateTo('/roster', { replace: true })
   } else if (tableName.value === 'church_visitors') {
     navigateTo('/visitors', { replace: true })
+  } else if (tableName.value === 'announcements') {
+    navigateTo('/announcements', { replace: true })
   }
 })
 

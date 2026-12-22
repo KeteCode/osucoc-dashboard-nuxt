@@ -59,10 +59,10 @@
 
 ---
 
-## Wave 4 — Secretary's Desk, 2027 Master Calendar & Compass-Wiki Bridge
-- [ ] **4A.1** Migrations for `announcements`, `church_events` (pre-seeded from 2027 Master Calendar), `audit_log`.
-- [ ] **4A.2** Build `server/api/public/feed.get.ts` (CORS, 60s cached, zero PII for `www.osucoc.org`), `server/api/public/visitor-card.post.ts`, and `server/api/wiki/push.post.ts` (`multipart/form-data` → `COMPASS_WIKI_URL/api/v1/upload` with `pending_sync` + Markdown download fallback).
-- [ ] **4B.1** Build `/announcements` (structured Wed Bible & Fri Prayer fields, publish/expiry, channel toggles, WhatsApp bullet copy, Compass-Wiki archive sync badge, Sunday bulletin print) and `/calendar` (2027 ministry-filterable schedule).
+## Wave 4 — Secretary's Desk, 2027 Master Calendar & Compass-Wiki Bridge *(Implemented & Build-Verified Locally)*
+- [x] **4A.1** Migrations (`20261222000005_wave4_announcements_calendar_audit.sql`) for `announcements`, `church_events` (pre-seeded with 14 confirmed 2027 Master Calendar dates), and `audit_log` with strict role-scoped RLS.
+- [x] **4A.2** Built `server/api/public/feed.get.ts` (CORS, 60s cached, zero PII for `www.osucoc.org`), `server/api/public/visitor-card.post.ts` (rate-limited + honeypot), and `server/api/wiki/push.post.ts` (`multipart/form-data` → `COMPASS_WIKI_URL/api/v1/upload` with `pending_sync` + Markdown download fallback).
+- [x] **4B.1** Built `pages/announcements.vue` (structured Wed Bible & Fri Prayer fields, publish/expiry, channel toggles, WhatsApp bullet copy, Compass-Wiki archive sync badge, printable bulletin; redirects `/view/announcements` → `/announcements`) and `pages/calendar.vue` (2027 ministry-filterable schedule).
 
 ---
 

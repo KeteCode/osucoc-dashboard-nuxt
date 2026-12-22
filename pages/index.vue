@@ -117,6 +117,22 @@ const allCards = [
     roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'],
   },
   {
+    title: 'Announcements & Wiki Desk',
+    description: 'Publish weekly notices, Wed Bible & Fri Prayer topics, WhatsApp bulletin & Compass-Wiki archive.',
+    icon: 'mdi-bullhorn-outline',
+    color: 'deep-purple-darken-1',
+    to: '/announcements',
+    roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'],
+  },
+  {
+    title: '2027 Master Calendar',
+    description: 'View and coordinate all 11 ministries’ 2027 programme dates synced to osucoc.org.',
+    icon: 'mdi-calendar-month-outline',
+    color: 'teal-darken-1',
+    to: '/calendar',
+    roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'],
+  },
+  {
     title: 'Stream Control',
     description: 'Start/stop the GCP Restreamer VM and monitor broadcast health.',
     icon: 'mdi-video-input-component',

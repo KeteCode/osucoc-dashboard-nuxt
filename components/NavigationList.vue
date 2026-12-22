@@ -98,8 +98,14 @@ const managementItems = [
   },
   {
     title: 'Announcements',
-    value: '/view/announcements',
+    value: '/announcements',
     icon: 'mdi-bullhorn-outline',
+    roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'],
+  },
+  {
+    title: '2027 Calendar',
+    value: '/calendar',
+    icon: 'mdi-calendar-month-outline',
     roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'],
   },
 ]

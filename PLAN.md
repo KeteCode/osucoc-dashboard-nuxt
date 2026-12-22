@@ -51,11 +51,11 @@
 
 ---
 
-## Wave 3 — Member Outreach Mini-CRM & Visitor Pipeline
-- [ ] **3A.1** Migrations for `outreach_cases`, `outreach_logs`, `visitor_followups`, and `church_visitors` extensions + `sync_absentee_outreach_cases(date)` RPC (flags ≥2 consecutive missed Sundays or <2×/month).
-- [ ] **3A.2** Auto-zone suggestion script/RPC mapping residential addresses to Benevolence Zones 1–4.
-- [ ] **3B.1** Rebuild `/outreach` (redirecting `/weeklyOutreach` → `/outreach`, Audit 7.10): all 4 zones visible to `visitation_lead` (default-filtered to assigned zone for cover), 1-tap Call / WhatsApp, structured outcome logging (`Sick`, `Travelled`, `Needs Prayer`, `Returned`), quarterly Aged-Member tracker.
-- [ ] **3B.2** Build `/visitors`: in-person + website + TikTok Live Digital Usher intake, Day 1 / Day 7 / Day 30 follow-up pipeline, 1-click Promote to Member.
+## Wave 3 — Member Outreach Mini-CRM & Visitor Pipeline *(Implemented & Build-Verified Locally)*
+- [x] **3A.1** Migrations (`20261222000004_wave3_outreach_and_visitors.sql`) for `outreach_cases`, `outreach_logs`, `visitor_followups` (auto-seeded trigger), `church_visitors` extensions, `sync_absentee_outreach_cases(date)` RPC (flags ≥2 consecutive missed Sundays, marks returned), and `promote_visitor_to_member()` RPC.
+- [x] **3A.2** `auto_assign_member_zones()` RPC mapping Accra residential addresses to Benevolence Zones 1–4.
+- [x] **3B.1** Built `pages/outreach.vue`: all 4 zones visible to `visitation_lead` (default-filtered to assigned zone for cover), 1-click Scan Absentees & Auto-Map Zones, 1-tap Call / WhatsApp, structured outcome logging (`Sick`, `Travelled`, `Needs Prayer`, `Returned`), manual Aged/Sick care cases, and Zone WhatsApp Copy list.
+- [x] **3B.2** Built `pages/visitors.vue` (redirecting `/view/church_visitors` → `/visitors`): in-person + website + TikTok Live Digital Usher intake, Day 1 / Day 7 / Day 30 follow-up milestone toggles, Welcome WhatsApp link, and 1-click Promote to Member.
 
 ---
 

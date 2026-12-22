@@ -93,12 +93,12 @@ const allCards = [
     roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'],
   },
   {
-    title: 'Weekly Outreach',
-    description: 'Follow up on absent members with direct call & WhatsApp actions.',
+    title: 'Benevolence Outreach CRM',
+    description: '4-zone absentee tracking (2+ missed Sundays), calls, home visits & aged care.',
     icon: 'mdi-account-heart-outline',
     color: 'orange-darken-2',
-    to: '/weeklyOutreach',
-    roles: ['super_admin', 'secretary', 'visitation_lead'],
+    to: '/outreach',
+    roles: ['super_admin', 'secretary', 'visitation_lead', 'ministry_leader'],
   },
   {
     title: 'Church Members',
@@ -109,11 +109,11 @@ const allCards = [
     roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'ministry_leader'],
   },
   {
-    title: 'Visitors',
-    description: 'Record first-time visitors and coordinate follow-ups.',
+    title: 'Visitors Pipeline',
+    description: 'Log in-person, website & TikTok Live visitors through Day 1/7/30 follow-up.',
     icon: 'mdi-account-star-outline',
     color: 'amber-darken-2',
-    to: '/view/church_visitors',
+    to: '/visitors',
     roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'],
   },
   {

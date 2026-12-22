@@ -88,6 +88,8 @@ watchEffect(() => {
     navigateTo('/users', { replace: true })
   } else if (tableName.value === 'order_of_worship') {
     navigateTo('/roster', { replace: true })
+  } else if (tableName.value === 'church_visitors') {
+    navigateTo('/visitors', { replace: true })
   }
 })
 

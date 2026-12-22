@@ -79,16 +79,16 @@ const managementItems = [
     roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'ministry_leader'],
   },
   {
-    title: 'Visitors',
-    value: '/view/church_visitors',
+    title: 'Visitors Pipeline',
+    value: '/visitors',
     icon: 'mdi-account-star-outline',
     roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'],
   },
   {
-    title: 'Weekly Outreach',
-    value: '/weeklyOutreach',
+    title: 'Outreach CRM',
+    value: '/outreach',
     icon: 'mdi-account-heart-outline',
-    roles: ['super_admin', 'secretary', 'visitation_lead'],
+    roles: ['super_admin', 'secretary', 'visitation_lead', 'ministry_leader'],
   },
   {
     title: 'Order of Worship',

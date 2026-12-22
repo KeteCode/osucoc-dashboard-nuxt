@@ -1,36 +1,78 @@
-# Project Audit & Modernization Plan
+# Osu COC Admin Dashboard (`admin.osucoc.org`) — Unified 2027 Execution Plan
 
-This document outlines the phased plan that was executed to audit and modernize the Nuxt 3 project.
-
-## Overall Goal
-Conduct a comprehensive audit of a 3-year-old Nuxt project for modern standards, bug fixes, and general housekeeping, focusing on Nuxt 3, Composition API, and Vite compatibility.
+> **Master Spec:** [`docs/UNIFIED_2027_SPEC.md`](docs/UNIFIED_2027_SPEC.md) (Locked v1.1 · 2026-12-22)
+> **Rule:** Every completed wave must pass fresh-eyes audit (live SQL/RLS checks + `yarn build` + UI/API verification), commit with conventional commit message, and update this checklist.
 
 ---
 
-## Final Status
-
-*   **Project State:** The project is a Nuxt 3 application with a Supabase backend and Vuetify UI. All major features have been implemented or refactored.
-*   **Key Dependencies:** `vue3-easy-data-table` is used for all data tables, providing robust features like sorting, filtering, and exporting. `jspdf` is used for PDF generation.
-*   **Known Issues:** 
-    *   The `v-date-picker` component from Vuetify Labs is not resolving correctly in `nuxt.config.ts`. This prevents the date pickers on the "Attendance Report" and "Mark Attendance" pages from being interactive. This is the highest priority remaining technical debt.
+## Wave 0 — Repo Sync & Safety Hygiene
+- [x] **0.1** Fast-forward local `main` to `origin/main` (`ea1c479` VM Stream Control) cleanly.
+- [x] **0.2** Move `key.json` outside repo (`~/.config/osucoc/gcp-key.json`, `chmod 600`) and verify `.gitignore` excludes `key.json`, `supabase/backups/`, `.hermes/` while keeping `!supabase/migrations/*.sql` tracked.
+- [x] **0.3** Take fresh live Supabase schema + data backup (`supabase/backups/20261222_schema.sql` & `20261222_data.sql`).
+- [x] **0.4** Verify baseline `yarn build` succeeds cleanly (15.75s, Node v22.22.3).
+- [ ] **0.5** Commit Wave 0 baseline (`docs/UNIFIED_2027_SPEC.md`, `PLAN.md`, `.gitignore`).
 
 ---
 
-## Plan & Progress
+## Wave 1 — Security Lockdown, RBAC & Pre-Cutover Attendance Hardening
+*(Target: Complete ahead of 17 Jan Prep / 31 Jan Dry Run / 7 Feb Cutover)*
 
-1.  **[DONE]** Initial Environment Snapshot (package.json).
-2.  **[DONE]** Phased Audit: `pages/` directory.
-3.  **[DONE]** Phased Audit: `components/` directory.
-4.  **[DONE]** Phased Audit: `layouts/` directory.
-5.  **[DONE]** Phased Audit: `middleware/` directory.
-6.  **[DONE]** Phased Audit: `server/` directory.
-7.  **[DONE]** Replaced `datatables.net-vue3` with `vue3-easy-data-table` to resolve persistent initialization errors.
-8.  **[DONE]** Implemented CRUD, sorting, search, and download functionality in the new data table.
-9.  **[DONE]** Modernized UI for Login and Forgot Password pages.
-10. **[DONE]** Implemented "Remember Me" and Google OAuth login functionality.
-11. **[DONE]** Created a new "Attendance Report" page with tabbed views for present/absent members.
-12. **[DONE]** Created a new "Attendance Dashboard" with a year picker for historical data.
-13. **[DONE]** Created a new "Mark Attendance" page with an integrated date picker and live report tables.
-14. **[DONE]** Implemented a secure, server-side "Invite User" feature.
-15. **[DONE]** Beautified and reorganized the main navigation menu.
-16. **[TODO]** Fix `v-date-picker` component resolution issue.
+### Stream 1A — Database Security, RBAC Schema & RPC Fixes
+- [ ] **1A.1** Create `private` schema + `private.current_user_role()` & `private.has_role(text[])` (`SECURITY DEFINER`, `SET search_path = public`, revoked from `PUBLIC`/`anon`).
+- [ ] **1A.2** Seed `zones` (4 Benevolence zones); extend `profiles` (`email`, `role`, `is_active`, `zone_id`, `ministry_slug`, `member_id`, `invited_by`, `created_at`) + `pending_invites` table + `protect_profile_role_columns()` trigger + updated `handle_new_user()` trigger; promote all existing `profiles` users to active roles so nobody is locked out.
+- [ ] **1A.3** Lock down RLS on `attendance`, `church_members`, `church_visitors`, `profiles`, `zones`, `pending_invites` using `TO authenticated` + `private.has_role(...)`; drop `"play"` & anon policies; revoke `anon` table/function grants AND `ALTER DEFAULT PRIVILEGES ... TO anon` (Audit 5.1).
+- [ ] **1A.4** Archive orphan attendance rows & same-day duplicates cleanly before creating unique attendance index (Audit 6.3).
+- [ ] **1A.5** Extend `church_members` (`old_church_number`, `zone_id`, `membership_status`, `email`, `ministry_tags`, `notes`) + add hot-path indexes on `attendance` & `church_members` + unique expression index on `(church_member_church_number, ((created_at AT TIME ZONE 'UTC')::date), service_type)` (Audit 6.5).
+- [ ] **1A.6** Fix `get_absentees_by_date` 5-column return shape (`#`, `Name`, `Church Number`, `Phone Number`, `Last Seen`) (Audit 6.1) + align `is_member_away`/`is_member_deceased` in `get_member_attendance_by_year` (Audit 6.6).
+- [ ] **1A.7** Upgrade `mark_attendance` with member existence check, dual-lookup (`"Church Number"` OR `old_church_number`), atomic duplicate handling, and structured JSONB response `{ ok, status, church_number, old_church_number, member_name, matched_via, message }` (Audit 6.2 & 7.7).
+- [ ] **1A.8** Recreate `member_attendance_count` view as **year-agnostic** with `WITH (security_invoker = true)` (Audit 6.4 — Locked).
+
+### Stream 1B — Auth Hardening, RBAC Middleware & `/users` Management
+- [ ] **1B.1** Build `composables/useUserRole.ts` (loads profile + role + `is_active`, provides `can()`, `hasRole()`, refresh helper) + `/pending-approval` page for unapproved Google OAuth signups.
+- [ ] **1B.2** Harden `middleware/auth.js` (cached user ref, try/catch fallback, pending-approval redirect — Audit 7.11) + add `middleware/role.js`.
+- [ ] **1B.3** Fix `server/api/invite.post.ts` (`serverSupabaseServiceRole`, verified `super_admin` gate, writes `pending_invites` + sends invite — Audit 5.4) + add `server/api/users/index.get.ts` & `server/api/users/[id].patch.ts` for RBAC administration.
+- [ ] **1B.4** Build `/users` RBAC management page (list users, approve pending OAuth accounts, change role, assign zone, toggle active) + upgrade `/invite-user` to all 6 roles.
+- [ ] **1B.5** Standardise `useSupabaseClient()` across `login.vue`, `logout.vue`, `forgot-password.vue`, `new-password.vue` (Audit 7.13) + fix/clean "Remember me" in `login.vue` (Audit 7.6) while keeping Google Sign-In enabled.
+- [ ] **1B.6** Make `NavigationList.vue` role-aware (keeping Announcements, Order of Worship, Users, Streaming + upcoming sections) and make `pages/index.vue` role-aware (Ushers → `/mark-attendance`; other roles → Ops Overview).
+
+### Stream 1C — Attendance UX, Dual-Lookup & Table Hardening
+- [ ] **1C.1** Add `middleware: ['auth', 'role']` to `pages/attendance-report.vue` & `pages/weeklyOutreach.vue` (Audit 5.2).
+- [ ] **1C.2** Upgrade `pages/mark-attendance.vue`: structured JSONB toast showing **Member Full Name + New/Old Number**, optional quick name-search autocomplete, service-type selector, lazy absentee fetch on tab view (Audit 8.2), eliminate false-empty flash (Audit 7.9), half-open UTC timezone-safe delete (Audit 8.3).
+- [ ] **1C.3** Fix `components/ReportDataTable.vue`: CSV `'\n'` row separator (Audit 7.1), exclude `actions` from CSV/PDF exports (Audit 7.2), numeric Church Number sort (Audit 7.12).
+- [ ] **1C.4** Harden `components/DataTableJs.client.vue`: server-side range pagination (Audit 8.1), visible CRUD alerts (Audit 7.3), error+retry & empty states (Audit 7.4), reactive `filterYear` cache key (Audit 7.8), numeric Church Number sort (Audit 7.12).
+- [ ] **1C.5** Update `pages/view/[table].vue` to redirect `/view/users` → `/users`, `/view/announcements` → `/announcements`, `/view/order_of_worship` → `/roster` (Audit 7.5 — Keep).
+
+---
+
+## Wave 2 — 52-Week Worship Roster & Order of Sunday Program Service
+- [ ] **2A.1** Migrations for `service_rosters`, `roster_assignments` (exact Osu COC Sunday Program Service slots: Songs Leader, Opening Prayer, Bible Reading Ga/Twi/Eng, Sermon, Interpreter, Intercessory Prayer, Lord's Supper/Giving, Interpreter, Closing Prayer + Operations crew), `notification_logs`, and `check_roster_clashes()` RPC.
+- [ ] **2A.2** Build `server/utils/notifier.ts` (WhatsApp bullet formatter + `wa.me/233...` direct links; pluggable Arkesel/Hubtel SMS adapter stub ready for R6) + `server/api/integrations/openlp/service.get.ts` (token-gated OpenLP Studio service JSON).
+- [ ] **2B.1** Build `/roster` page: 52-week list/calendar planner, Sunday & Midweek templates, clash warnings, 1-click **"Copy WhatsApp Roster"** + individual `wa.me` remind links, **"Export to OpenLP Studio"**, and **Official Printable/PDF "Order of Sunday Program Service"** matching Osu COC's navy header + highlighted Sermon row graphic layout.
+
+---
+
+## Wave 3 — Member Outreach Mini-CRM & Visitor Pipeline
+- [ ] **3A.1** Migrations for `outreach_cases`, `outreach_logs`, `visitor_followups`, and `church_visitors` extensions + `sync_absentee_outreach_cases(date)` RPC (flags ≥2 consecutive missed Sundays or <2×/month).
+- [ ] **3A.2** Auto-zone suggestion script/RPC mapping residential addresses to Benevolence Zones 1–4.
+- [ ] **3B.1** Rebuild `/outreach` (redirecting `/weeklyOutreach` → `/outreach`, Audit 7.10): all 4 zones visible to `visitation_lead` (default-filtered to assigned zone for cover), 1-tap Call / WhatsApp, structured outcome logging (`Sick`, `Travelled`, `Needs Prayer`, `Returned`), quarterly Aged-Member tracker.
+- [ ] **3B.2** Build `/visitors`: in-person + website + TikTok Live Digital Usher intake, Day 1 / Day 7 / Day 30 follow-up pipeline, 1-click Promote to Member.
+
+---
+
+## Wave 4 — Secretary's Desk, 2027 Master Calendar & Compass-Wiki Bridge
+- [ ] **4A.1** Migrations for `announcements`, `church_events` (pre-seeded from 2027 Master Calendar), `audit_log`.
+- [ ] **4A.2** Build `server/api/public/feed.get.ts` (CORS, 60s cached, zero PII for `www.osucoc.org`), `server/api/public/visitor-card.post.ts`, and `server/api/wiki/push.post.ts` (`multipart/form-data` → `COMPASS_WIKI_URL/api/v1/upload` with `pending_sync` + Markdown download fallback).
+- [ ] **4B.1** Build `/announcements` (structured Wed Bible & Fri Prayer fields, publish/expiry, channel toggles, WhatsApp bullet copy, Compass-Wiki archive sync badge, Sunday bulletin print) and `/calendar` (2027 ministry-filterable schedule).
+
+---
+
+## Wave 5 — Asset Custody, Media Pre-Flight & YouTube Streaming Automation
+- [ ] **5A.1** Migrations + `/assets` page for `church_assets`, `asset_custody_logs`, and `media_preflight_logs` (GoStream 8 UPS/strain-relief pre-flight checklist).
+- [ ] **5B.1** Migrations for `streaming_settings`, `streaming_logs`; GCP Secret Manager `church-stream-webhook-secret`; update `church_stream_setup/gcs-daemon` (`daemon.py`, `core_api.py`).
+- [ ] **5B.2** Nitro routes `/api/streaming/webhook`, `/api/streaming/auth/{login,callback}`, `server/utils/youtube.ts` (`Africa/Accra` dynamic title) + extend `pages/streaming.vue` with tabs (VM/Server Status · YouTube Automation · Stream Logs).
+
+---
+
+## Wave 6 — `www.osucoc.org` Live Wire-Up & 6-Role E2E Audit
+- [ ] **6.1** Wire `osucoc_website` to `GET /api/public/feed` (announcements, Sunday roster, calendar) + `POST /api/public/visitor-card` + Online Giving page.
+- [ ] **6.2** Run full 6-role E2E security + UI verification suite, update `USER_GUIDE.md`, `README.md`, and `docs/BUGLOG.md`.

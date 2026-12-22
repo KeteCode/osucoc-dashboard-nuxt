@@ -1,0 +1,2 @@
+-- Baseline marker matching pre-existing remote migration 20250524085555 on lvdxolnestfefqcumzhx.
+-- Full live schema snapshot archived at supabase/backups/20261222_schema.sql.

@@ -133,6 +133,14 @@ const allCards = [
     roles: ['super_admin', 'secretary', 'usher', 'visitation_lead', 'media_lead', 'ministry_leader'],
   },
   {
+    title: 'Asset Custody & Pre-Flight',
+    description: 'Check hardware in/out and complete the Sunday GoStream 8 & Media Booth pre-flight SOP.',
+    icon: 'mdi-package-variant-closed-check',
+    color: 'brown-darken-1',
+    to: '/assets',
+    roles: ['super_admin', 'secretary', 'media_lead', 'ministry_leader'],
+  },
+  {
     title: 'Stream Control',
     description: 'Start/stop the GCP Restreamer VM and monitor broadcast health.',
     icon: 'mdi-video-input-component',

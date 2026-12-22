@@ -66,10 +66,10 @@
 
 ---
 
-## Wave 5 — Asset Custody, Media Pre-Flight & YouTube Streaming Automation
-- [ ] **5A.1** Migrations + `/assets` page for `church_assets`, `asset_custody_logs`, and `media_preflight_logs` (GoStream 8 UPS/strain-relief pre-flight checklist).
-- [ ] **5B.1** Migrations for `streaming_settings`, `streaming_logs`; GCP Secret Manager `church-stream-webhook-secret`; update `church_stream_setup/gcs-daemon` (`daemon.py`, `core_api.py`).
-- [ ] **5B.2** Nitro routes `/api/streaming/webhook`, `/api/streaming/auth/{login,callback}`, `server/utils/youtube.ts` (`Africa/Accra` dynamic title) + extend `pages/streaming.vue` with tabs (VM/Server Status · YouTube Automation · Stream Logs).
+## Wave 5 — Asset Custody, Media Pre-Flight & YouTube Streaming Automation *(Implemented & Build-Verified Locally)*
+- [x] **5A.1** Migrations (`20261222000006_wave5_assets_and_streaming.sql`) + `pages/assets.vue` for `church_assets` (pre-seeded with GoStream Duet 8, Usher iPad, MacBook Pro M2, FoMaKo PTZ #1/#2), `asset_custody_logs`, and `media_preflight_logs` (GoStream 8 UPS/strain-relief pre-flight checklist).
+- [x] **5B.1** Migrations for `streaming_settings` (service-role-only RLS protecting refresh token) & `streaming_logs`; updated `../church_stream_setup/gcs-daemon/core_api.py` & `requirements.txt` for GCP Secret Manager `church-stream-webhook-secret` + ingest `0 → 1` webhook + dynamic YouTube process stop/start reset.
+- [x] **5B.2** Nitro routes `/api/streaming/webhook`, `/api/streaming/auth/{login,callback}`, `/api/streaming/settings.{get,patch}`, `server/utils/youtube.ts` (`Africa/Accra` dynamic title) + upgraded `pages/streaming.vue` with 3 tabs (VM/Ingest Control · YouTube Automation & OAuth · Stream Event Logs).
 
 ---
 

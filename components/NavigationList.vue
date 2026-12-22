@@ -112,6 +112,12 @@ const managementItems = [
 
 const streamingItems = [
   {
+    title: 'Asset Custody',
+    value: '/assets',
+    icon: 'mdi-package-variant-closed-check',
+    roles: ['super_admin', 'secretary', 'media_lead', 'ministry_leader'],
+  },
+  {
     title: 'Stream Control',
     value: '/streaming',
     icon: 'mdi-video-input-component',
